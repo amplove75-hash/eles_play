@@ -1,0 +1,5 @@
+/* 페이퍼로지 (SIL OFL 1.1, fonts/OFL.txt). 작은 파일에 없는 글자가 나올 때만 전체 파일을 받는다 */
+@font-face{font-family:PaperlogyS;font-weight:400 500;font-display:swap;src:url(fonts/Paperlogy-5Medium.subset.woff2) format("woff2")}
+@font-face{font-family:PaperlogyS;font-weight:600 900;font-display:swap;src:url(fonts/Paperlogy-7Bold.subset.woff2) format("woff2")}
+@font-face{font-family:PaperlogyL;font-weight:400 500;font-display:swap;src:url(fonts/Paperlogy-5Medium.woff2) format("woff2")}
+@font-face{font-family:PaperlogyL;font-weight:600 900;font-display:swap;src:url(fonts/Paperlogy-7Bold.woff2) format("woff2")}

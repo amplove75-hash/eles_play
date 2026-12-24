@@ -1,8 +1,9 @@
 # 꼼지락 놀이터 (eles_play)
 
-얼굴, 손, 동작, 말하기, 색깔, 게임으로 노는 초등 저학년 AI 체험 놀이터입니다.
+얼굴, 손, 동작, 말하기, 색깔, 게임, 그림으로 노는 초등 저학년 AI 체험 놀이터입니다.
 
 - **학생** (`index.html`): 별명과 선생님이 알려 준 6자리 비밀번호로 들어갑니다. 회원가입은 없습니다.
+- **그림 친구** (`draw.html`): 그린 그림을 찍거나 화면에 그려서 오리고, 색칠하고, 움직여 봅니다. 그림은 그 기기에만 남고, 다른 학생이 들어와 그림 친구를 열면 지워집니다.
 - **선생님** (`teacher.html`): 학교와 학년을 넣어 반을 만들면 비밀번호가 자동으로 만들어집니다. 들어온 학생의 별명, 별 개수, 놀이 횟수를 보고, 문을 닫거나 반을 지울 수 있습니다.
 
 ## 1. 웹사이트로 열기 (GitHub Pages)
@@ -36,4 +37,5 @@
 
 ## 사용한 오픈소스
 
-[@vladmandic/human](https://github.com/vladmandic/human) 3.3.6 (MIT): `vendor/`, `models/`
+- [@vladmandic/human](https://github.com/vladmandic/human) 3.3.6 (MIT): `vendor/`, `models/`
+- [페이퍼로지](https://freesentation.blog/paperlogyfont) (SIL OFL 1.1): `fonts/`

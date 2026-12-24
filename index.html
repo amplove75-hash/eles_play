@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>꼼지락 놀이터</title>
 <meta name="description" content="얼굴, 손, 몸, 목소리로 노는 초등 저학년 AI 체험 놀이터">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <style>
-:root{color-scheme:light;--ink:#2a1d4e;--paper:#fffdf6;--sun:#ffcf33;--coral:#ff7f5c;--sky:#55bdff;--pink:#ffa3cd;--mint:#4fd1a1;--night:#3d3196}
+:root{color-scheme:light;--ink:#2a1d4e;--paper:#fff;--sun:#ffcf33;--coral:#ff7f5c;--sky:#55bdff;--pink:#ffa3cd;--mint:#4fd1a1;--night:#3d3196;--p1:#fff0bf;--p2:#ffe2d9;--p3:#dcf0ff;--p4:#ffe5f1;--p5:#dcf5ea;--p6:#e6e2fa;--p7:#eef6da}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
-h1,h2,h3,button,.big{font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;line-height:1.15;margin:0;word-break:keep-all}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.55 PaperlogyS,PaperlogyL,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,button,.big{font-family:PaperlogyS,PaperlogyL,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700;line-height:1.15;margin:0;word-break:keep-all}
 p{margin:0;word-break:keep-all}
 button{cursor:pointer;color:var(--ink);font-size:20px;min-height:48px;border:0;border-radius:999px;padding:10px 24px;background:#fff}
 button:focus-visible,a:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
@@ -21,37 +21,35 @@ svg{display:block}
 <style>
 #home{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 #home header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:16px clamp(16px,3vw,36px)}
-#home h1{font-size:clamp(32px,5vw,46px)}
-#home header p{flex:1 1 200px}
+#home h1{font-size:clamp(26px,3.4vw,36px);flex:1 1 auto}
 #bag{display:flex;align-items:center;gap:8px;font-size:22px}
 #bag svg{width:30px}
-#map{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(250px,1fr)}
-#map a{position:relative;overflow:hidden;text-decoration:none;color:var(--ink);padding:20px 24px;display:block}
-#map a.dark{color:#fff}
-#map h2{font-size:clamp(26px,3vw,38px);position:relative;z-index:1}
-#map p{position:relative;z-index:1}
-#map svg{position:absolute;left:50%;bottom:-6%;height:74%;transform:translateX(-50%);transition:transform .3s cubic-bezier(.3,1.7,.5,1);transform-origin:50% 100%}
-#map a:hover svg,#map a:focus-visible svg{transform:translateX(-50%) translateY(-5%) scale(1.06)}
-#map a:focus-visible{outline-offset:-8px}
-@media(max-width:700px){#map{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(210px,1fr)}#map a{padding:14px 16px}#map p{font-size:15px;line-height:1.35}#map svg{height:62%}}
-#set{display:flex;flex-wrap:wrap;gap:10px 28px;padding:0 clamp(16px,3vw,36px) 16px;align-items:center}
+#map{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(220px,1fr);gap:16px;padding:0 clamp(16px,3vw,36px)}
+#map a{position:relative;overflow:hidden;text-decoration:none;color:var(--ink);padding:20px 12px;border-radius:32px;text-align:center}
+#map a.wide{grid-column:span 2}
+#map h2{font-size:clamp(22px,2.4vw,30px)}
+#map svg{position:absolute;left:0;right:0;margin:auto;bottom:9%;height:56%;max-width:88%;transition:transform .2s}
+#map a:hover svg,#map a:focus-visible svg{transform:scale(1.06)}
+#map a:focus-visible{outline-offset:-6px}
+@media(max-width:760px){#map{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(180px,1fr);gap:12px}}
+#set{display:flex;flex-wrap:wrap;gap:10px 28px;padding:6px 0 14px;align-items:center}
 #set div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#set span{font-size:17px;margin-right:4px}
 #set button{font-size:18px;min-height:44px;padding:6px 18px;background:#eee8f7}#set button[aria-pressed=true]{background:var(--ink);color:#fff}
 #home footer{padding:18px clamp(16px,3vw,36px) 26px;max-width:900px}
-#home summary{font-family:Jua,sans-serif;font-size:19px;cursor:pointer;min-height:44px;align-content:center}
+#home summary{font-size:17px;cursor:pointer;min-height:44px;align-content:center}
 #home footer p{margin:6px 0}
 </style>
 <style>
-#gate{min-height:100vh;min-height:100dvh;background:var(--sun);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;overflow:hidden}
+#gate{min-height:100vh;min-height:100dvh;background:var(--p1);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;overflow:hidden}
 #gate form{display:grid;gap:14px;padding:28px clamp(20px,5vw,72px);max-width:560px;justify-self:end;width:100%}
 #gate h1{font-size:clamp(40px,6vw,64px)}
-#gate label{font-family:Jua,sans-serif;font-size:22px;display:grid;gap:6px}
-#gate input{font:26px Jua,"Malgun Gothic",sans-serif;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:20px;padding:12px 18px;width:100%}
+#gate label{font-weight:700;font-size:21px;display:grid;gap:6px}
+#gate input{font:700 26px PaperlogyS,PaperlogyL,"Malgun Gothic",sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:12px 18px;width:100%}
 #gate #code{letter-spacing:.28em;font-size:32px}
 #gate input:focus-visible{outline:4px solid var(--coral);outline-offset:2px}
 #gate .go{font-size:26px;padding:14px}
 #gate .bad{min-height:1.6em;font-size:18px;font-weight:700}
-#gate small{font-size:16px;font-family:"Gowun Dodum",sans-serif}
+#gate small{font-size:16px;font-weight:500}
 #gate a{color:var(--ink);font-size:17px;min-height:44px;align-content:center}
 #gate>svg{height:min(80vh,620px);max-width:100%;align-self:end}
 @media(max-width:760px){#gate{grid-template-columns:minmax(0,1fr);align-content:space-between}#gate form{justify-self:center}#gate>svg{height:30vh;justify-self:center}}
@@ -65,10 +63,10 @@ svg{display:block}
 <a href="teacher.html">선생님이세요? 반 만들기</a></form>
 </main>
 <main id="home" hidden>
-<header><h1>꼼지락 놀이터</h1><p>얼굴, 손, 몸, 목소리로 노는 곳. 친구를 하나 골라 봐요.</p><div id="who" class="big" style="font-size:20px"></div><div id="bag" class="big" aria-live="polite"></div><button id="voice" aria-pressed="true"></button><button id="leave" style="background:#e9e4f2">나가기</button></header>
-<section id="set" aria-label="수업 설정"></section>
+<header><h1>꼼지락 놀이터</h1><div id="who" class="big" style="font-size:20px"></div><div id="bag" class="big" aria-live="polite"></div><button id="leave" style="background:#f1eef8">나가기</button></header>
 <nav id="map" aria-label="놀이 고르기"></nav>
-<footer><details><summary>선생님·보호자 안내</summary>
+<footer><details><summary>선생님 메뉴</summary>
+<section id="set" aria-label="수업 설정"></section><button id="voice" aria-pressed="true"></button>
 <p>교실에서는 컴퓨터 한 대를 큰 화면에 연결하고, 한 명씩 카메라 앞에 서는 방식이 좋아요. '차례로 하기'를 켜면 끝날 때마다 다음 친구를 불러요.</p>
 <p>카메라에 다른 친구가 함께 비치면 잘못 알아볼 수 있어요. 차례인 친구만 서게 하고, 얼굴 쪽을 밝게 해 주세요.</p>
 <p>카메라 영상은 이 기기의 브라우저 안에서만 살펴보고, 저장하거나 전송하지 않아요.</p>
@@ -79,9 +77,8 @@ svg{display:block}
 
 <style>
 #play{min-height:100vh;min-height:100dvh;background:var(--c);display:flex;flex-direction:column;padding:14px clamp(14px,3vw,36px) 24px;gap:14px}
-#play.dark{color:#fff}
 #play>header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-#play h1{font-size:30px;flex:1}
+#play h1{font-size:22px;flex:1}
 #dots{display:flex;gap:4px}#dots svg{width:32px}
 #start{margin:auto;text-align:center;max-width:560px;display:grid;gap:18px;justify-items:center}
 #start>svg{height:min(38vh,300px);max-width:100%}
@@ -91,8 +88,9 @@ svg{display:block}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #board{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:stretch}
 #board.touch{grid-template-columns:minmax(0,1fr)}
-#ask{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
-#ask h2{font-size:clamp(28px,4vw,46px)}
+#ask{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+#ask h2{font-size:clamp(28px,3.8vw,44px);line-height:1.25;max-width:20em}
+#ask .row button{background:none;font-size:17px;font-weight:500;padding:8px 14px;min-height:44px;text-decoration:underline;text-underline-offset:5px}
 #pic svg{height:min(34vh,280px);max-width:100%}
 .touch #pic svg{height:min(24vh,190px)}
 #cam{position:relative;background:var(--ink);border-radius:32px;overflow:hidden;min-height:300px;max-height:78vh;color:#fff}
@@ -167,6 +165,7 @@ const W=[
 ];
 // 놀이 친구들
 const pal={
+ draw:S(`<g transform="rotate(-3 150 110)"><rect x="60" y="12" width="180" height="196" rx="10" fill="#fff" stroke="${K}" stroke-width="7"/><path d="M120 126L88 96M180 126l34-34M136 168l-10 26M164 168l10 26" stroke="${K}" stroke-width="8"/><rect x="118" y="112" width="64" height="60" rx="20" fill="#55bdff" stroke="${K}" stroke-width="7"/><path d="M116 46l-4-20 20 10M184 46l4-20-20 10" fill="#ffcf33" stroke="${K}" stroke-width="7"/><circle cx="150" cy="72" r="42" fill="#ffcf33" stroke="${K}" stroke-width="7"/>${eye(135,68,6)}${eye(165,68,6)}<path d="M138 84q12 12 24 0" stroke="${K}" stroke-width="6"/></g><path d="M246 190l46-92 24 12-46 92-28 16z" fill="#ff7f5c" stroke="${K}" stroke-width="7"/><path d="M246 190l24 12-28 16z" fill="#ffe3c2" stroke="${K}" stroke-width="6"/>`,'40 0 290 230'),
  face:S(`<circle cx="120" cy="140" r="112" fill="#ff9d2e" stroke="${K}" stroke-width="8"/>${eye(82,118,15)}${eye(158,118,15)}<path d="M62 152q58 76 116 0z" fill="#b8324a" stroke="${K}" stroke-width="8"/><path d="M94 184q26 18 52 0" stroke="#ff8fa3" stroke-width="13"/><circle cx="46" cy="148" r="14" fill="#ff6f5e"/><circle cx="194" cy="148" r="14" fill="#ff6f5e"/>`,'0 0 240 240'),
  hand:S(`${[[52,70],[94,26],[138,22],[180,52]].map(([x,y])=>`<path d="M${x} 170V${y}" stroke="${K}" stroke-width="46"/><path d="M${x} 170V${y}" stroke="#ffe3c2" stroke-width="31"/>`).join('')}<path d="M190 196l38-54" stroke="${K}" stroke-width="46"/><path d="M190 196l38-54" stroke="#ffe3c2" stroke-width="31"/><path d="M30 142h172v108H30z" fill="#ffe3c2"/><path d="M29 142v108M203 196v54" stroke="${K}" stroke-width="8"/>${eye(88,168,13)}${eye(146,168,13)}<path d="M100 196q17 18 34 0" stroke="${K}" stroke-width="8"/>`,'0 0 260 240'),
  body:S(`<path d="M92 120L24 34M168 120l68-86M110 190l-26 60M150 190l26 60" stroke="${K}" stroke-width="42"/><path d="M92 120L24 34M168 120l68-86M110 190l-26 60M150 190l26 60" stroke="#fff" stroke-width="27"/><rect x="72" y="56" width="116" height="150" rx="56" fill="#fff" stroke="${K}" stroke-width="8"/><path d="M75 150h110" stroke="#ff7f5c" stroke-width="20" stroke-linecap="butt"/>${eye(108,98,12)}${eye(152,98,12)}<path d="M116 122q14 16 28 0" stroke="${K}" stroke-width="7"/>`,'0 0 260 250'),
@@ -178,20 +177,20 @@ const pal={
 const HUES={red:['빨간색','#f0384b'],orange:['주황색','#ff8a1f'],yellow:['노란색','#ffd21f'],green:['초록색','#2fb86b'],blue:['파란색','#3b7bff'],purple:['보라색','#8d4be0']};
 const N=['','하나','둘','셋','넷','다섯'];
 const A={
- face:{t:'표정 놀이',d:'웃고, 놀라고, 갸우뚱',c:'--sun',intro:'그림 속 친구의 표정을 따라 해요.',cam:1,
+ face:{t:'표정 놀이',c:'--p1',intro:'그림 속 친구의 표정을 따라 해요.',cam:1,
   q:[['smile','활짝 웃어요','활짝'],['open','입을 크게 벌려요','아~'],['tilt','고개를 갸우뚱해요','갸우뚱'],['side','고개를 옆으로 돌려요','옆으로']].map(([k,s,l])=>({k,s,l,p:face(k)}))},
- hand:{t:'손가락 놀이',d:'사과를 손가락으로 세기',c:'--coral',intro:'사과가 몇 개인지 손가락으로 보여 줘요.',cam:1,
+ hand:{t:'손가락 놀이',c:'--p2',intro:'사과가 몇 개인지 손가락으로 보여 줘요.',cam:1,
   q:[1,2,3,4,5].map(n=>({k:''+n,s:'사과가 몇 개일까요?',l:N[n],p:apples(n),b:hand(n)}))},
- body:{t:'몸 놀이',d:'만세! 비행기! 따라 하기',c:'--sky',intro:'뒤로 두 걸음 가서 몸이 보이게 서요. 그리고 따라 해요.',cam:1,
+ body:{t:'몸 놀이',c:'--p3',intro:'뒤로 두 걸음 가서 몸이 보이게 서요. 그리고 따라 해요.',cam:1,
   q:[['up','두 팔 높이, 만세!','만세'],['wide','두 팔 벌려 비행기!','비행기'],['one','한 손만 번쩍!','한 손'],['head','두 손을 머리에!','머리']].map(([k,s,l])=>({k,s,l,p:pose(k)}))},
- talk:{t:'말하기 놀이',d:'그림을 보고 큰 소리로',c:'--pink',intro:'그림의 이름을 큰 소리로 말해요.',
+ talk:{t:'말하기 놀이',c:'--p4',intro:'그림의 이름을 큰 소리로 말해요.',
   q:W.map(([ko,en,p])=>({k:en,ko,en,p,l:ko}))},
- color:{t:'색깔 찾기',d:'집 안에서 색깔 사냥',c:'--mint',intro:'같은 색깔 물건을 찾아 카메라의 동그라미에 보여 줘요.',cam:1,
+ color:{t:'색깔 찾기',c:'--p5',intro:'같은 색깔 물건을 찾아 카메라의 동그라미에 보여 줘요.',cam:1,
   q:Object.entries(HUES).map(([k,[n,c]])=>({k,s:n+'을 찾아요',l:n,p:blob(c)}))},
- game:{t:'별 잡기',d:'손을 흔들어 별 모으기',c:'--night',dark:1,intro:'떨어지는 별을 손끝으로 잡아요. 먹구름은 피해요!',cam:1}
+ game:{t:'별 잡기',c:'--p6',intro:'떨어지는 별을 손끝으로 잡아요. 먹구름은 피해요!',cam:1}
 };
-const txt=t=>S(`<text x="150" y="130" text-anchor="middle" font-family="Jua,sans-serif" font-size="${t.length>4?84:120}" fill="${K}">${t}</text>`,'0 0 300 200');
-const mix=(a,b)=>S(`<g transform="translate(0 20) scale(.7)">${blob(a)}</g><path d="M150 80v40M130 100h40" stroke="${K}" stroke-width="12"/><g transform="translate(165 20) scale(.7)">${blob(b)}</g>`,'0 0 310 180');
+const txt=t=>S(`<text x="150" y="130" text-anchor="middle" font-weight="700" font-family="PaperlogyS,PaperlogyL,sans-serif" font-size="${t.length>4?84:120}" fill="${K}">${t}</text>`,'0 0 300 200');
+const mix=(a,b)=>{const d=c=>blob(c).replace(/<\/?svg[^>]*>/g,'');return S(`<g transform="translate(0 20) scale(.7)">${d(a)}</g><path d="M155 75v40M135 95h40" stroke="${K}" stroke-width="11"/><g transform="translate(170 20) scale(.7)">${d(b)}</g>`,'0 0 310 170')};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), base=(id,k)=>A[id].q.find(x=>x.k==k);
 const L2={
  face:()=>[['smile','생일 선물을 받았어요! 어떤 표정일까요?'],['open','풍선이 펑! 깜짝 놀랐어요. 어떤 표정일까요?'],['tilt','음, 잘 모르겠어요. 고개를 어떻게 할까요?'],['side','옆에서 친구가 불러요. 어디를 볼까요?']].map(([k,s])=>({...base('face',k),s,ask:pal.face})),
@@ -267,7 +266,7 @@ const dots=(n,t)=>$('#dots').innerHTML=[...Array(t)].map((_,i)=>i<n?star():star(
 const go=id=>{location.hash=id};
 const route=()=>{stopAll();note('');$('#gate').hidden=!!me;if(!me){$('#home').hidden=$('#play').hidden=true;return}const id=location.hash.slice(1),a=Object.hasOwn(A,id)?A[id]:null;
  $('#home').hidden=!!a;$('#play').hidden=!a;scrollTo(0,0);if(!a)return showBag();
- $('#play').style.setProperty('--c',`var(${a.c})`);$('#play').className=a.dark?'dark':'';$('#title').textContent=a.t;$('#dots').innerHTML='';
+ $('#play').style.setProperty('--c',`var(${a.c})`);$('#title').textContent=a.t;$('#dots').innerHTML='';
  const mic=id=='talk',intro=lv==2&&{hand:'셈을 하고, 답만큼 손가락을 펴요. 5보다 크면 두 손을 써요.',body:'동작 세 개를 기억했다가 순서대로 따라 해요. 몸이 보이게 뒤로 가요.',talk:'수수께끼를 듣고 답을 큰 소리로 말해요.',color:'답이 되는 색깔 물건을 카메라의 동그라미에 보여 줘요.',face:'이럴 땐 어떤 표정일까요? 얼굴로 답해요.',game:'짝수 별만 손끝으로 잡아요. 홀수를 잡으면 별이 하나 줄어요!'}[id]||a.intro;
  $('#body').innerHTML=`<div id="start">${pal[id]}<p>${intro}</p><div class="row"><button class="go" id="on">${mic?'마이크로 하기':'카메라로 하기'}</button><button id="off">${id=='game'?'손가락·마우스로 하기':'터치로 하기'}</button></div></div>`;
  say(intro);
@@ -360,17 +359,17 @@ const game=async(live,my)=>{
    if(Math.hypot(X-px*w,Y-py*h)<R*1.9){if(o.bad){s=Math.max(0,s-1);ding([200,160])}else{s++;ding([880,1320])}puffs.push({x:X,y:Y,t:0,bad:o.bad});return false}
    x.save();x.translate(X,Y);
    if(o.bad&&!o.num){x.fillStyle='#8f8ab8';[[-.7,.1,.6],[0,-.3,.8],[.7,.1,.6],[0,.25,.6]].forEach(([a,b,r])=>{x.beginPath();x.arc(a*R,b*R,r*R,0,7);x.fill()});x.fillStyle=K;[-.3,.3].forEach(a=>{x.beginPath();x.arc(a*R,-.1*R,R*.1,0,7);x.fill()})}
-   else{x.rotate(Math.sin(o.a*2)*.3);const z=R/(o.num?52:70);x.scale(z,z);x.translate(-100,-100);x.fillStyle='#ffcf33';x.fill(path);if(o.num){x.fillStyle=K;x.font='56px Jua,sans-serif';x.textAlign='center';x.fillText(o.num,100,124);x.textAlign='left'}}
+   else{x.rotate(Math.sin(o.a*2)*.3);const z=R/(o.num?52:70);x.scale(z,z);x.translate(-100,-100);x.fillStyle='#ffcf33';x.fill(path);if(o.num){x.fillStyle=K;x.font='700 52px PaperlogyS,PaperlogyL,sans-serif';x.textAlign='center';x.fillText(o.num,100,124);x.textAlign='left'}}
    x.restore();return o.y<1.15});
   puffs=puffs.filter(p=>{p.t+=dt*2.2;x.strokeStyle=p.bad?'#8f8ab8':'#ffcf33';x.lineWidth=6*(1-p.t)+.1;for(let i=0;i<8;i++){const a=i*.785,r=R*(1+p.t*1.6);x.beginPath();x.moveTo(p.x+Math.cos(a)*r*.7,p.y+Math.sin(a)*r*.7);x.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r);x.stroke()}return p.t<1});
   x.beginPath();x.arc(px*w,py*h,R,0,7);x.fillStyle='rgba(255,127,92,.9)';x.fill();x.lineWidth=6;x.strokeStyle='#fff';x.stroke();
-  x.fillStyle='#fff';x.font='30px Jua,sans-serif';x.fillText(`별 ${s}개`,24,44);if(lv==2){x.textAlign='center';x.fillText('짝수만!',w/2,44)}x.textAlign='right';x.fillText(`${Math.ceil(left)}초`,w-24,44);x.textAlign='left';
+  x.fillStyle='#fff';x.font='700 28px PaperlogyS,PaperlogyL,sans-serif';x.fillText(`별 ${s}개`,24,44);if(lv==2){x.textAlign='center';x.fillText('짝수만!',w/2,44)}x.textAlign='right';x.fillText(`${Math.ceil(left)}초`,w-24,44);x.textAlign='left';
   requestAnimationFrame(frame)};
  requestAnimationFrame(frame)};
 
-$('#map').innerHTML=Object.entries(A).map(([id,a])=>`<a href="#${id}" class="${a.dark?'dark':''}" style="background:var(${a.c})"><h2>${a.t}</h2><p>${a.d}</p>${pal[id]}</a>`).join('');
+$('#map').innerHTML=Object.entries(A).map(([id,a])=>`<a href="#${id}" style="background:var(${a.c})"><h2>${a.t}</h2>${pal[id]}</a>`).join('')+`<a href="draw.html" class="wide" style="background:var(--p7)"><h2>그림 친구</h2>${pal.draw}</a>`;
 // 앱 안에서도 확실히 이동하도록 직접 처리
-$('#map').onclick=e=>{const l=e.target.closest('a');if(l){e.preventDefault();go(l.hash.slice(1))}};
+$('#map').onclick=e=>{const l=e.target.closest('a');if(l?.hash){e.preventDefault();go(l.hash.slice(1))}};
 showVoice();addEventListener('hashchange',route);addEventListener('pagehide',stopAll);
 // ---------- 들어오기 ----------
 $('#gate').insertAdjacentHTML('beforeend',pal.hand);
