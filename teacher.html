@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선생님 방 | 꼼지락 놀이터</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a1d4e;--sun:#ffcf33;--mint:#4fd1a1;--soft:#eee8f7}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fffdf6;color:var(--ink);font:17px/1.55 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+h1,h2,h3,button,label,.big{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400;line-height:1.2;margin:0;word-break:keep-all}
+p{margin:0;word-break:keep-all}
+header,main{max-width:1160px;margin:auto;padding:20px clamp(16px,3vw,36px)}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}h1{font-size:38px;flex:1}
+button,.btn{font-size:18px;min-height:44px;border:0;border-radius:99px;padding:8px 20px;background:var(--soft);color:var(--ink);cursor:pointer;text-decoration:none;font-family:Jua,sans-serif}
+.go{background:var(--ink);color:#fff}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #ff7f5c;outline-offset:2px}
+#practice{background:var(--sun);padding:12px clamp(16px,3vw,36px);text-align:center}
+#login{text-align:center;display:grid;gap:18px;justify-items:center;padding-block:12vh}#login h2{font-size:34px}
+#make{background:var(--mint);border-radius:28px;padding:24px;display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:14px;align-items:end}
+#make h2{grid-column:1/-1;font-size:28px}label{font-size:18px;display:grid;gap:4px}
+input,select{font:19px "Gowun Dodum","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;min-height:50px;width:100%}
+#err{color:#b3202f;font-weight:700;min-height:1.6em;margin:8px 0}
+#list{display:grid;gap:20px}
+article{border:3px solid var(--ink);border-radius:28px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 32px;background:#fff}
+article h2{font-size:26px}.code{font-size:58px;letter-spacing:.12em;line-height:1.1}.shut .code{opacity:.35}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+ul{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto}
+li{display:flex;gap:10px;align-items:center;border-top:1px solid #d9d2e8;padding:4px 0}li b{flex:1;overflow-wrap:anywhere}li button{font-size:15px;padding:4px 14px}
+dialog{border:0;border-radius:32px;padding:36px;text-align:center;background:var(--sun);color:var(--ink);max-width:94vw}dialog::backdrop{background:#2a1d4ecc}
+#show{width:94vw;height:88vh}#show[open]{display:grid;place-content:center;gap:16px;justify-items:center}#show .code{font-size:clamp(64px,19vw,260px)}#show h2{font-size:clamp(26px,4vw,56px)}
+#sure{background:#fff}#sure p{margin:10px 0}
+@media(max-width:760px){#make,article{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<p id="practice" hidden><b>연습 모드예요.</b> 여기서 만든 비밀번호는 이 컴퓨터의 이 브라우저에서만 통해요. 다른 기기에서도 쓰려면 README의 Firebase 연결을 해 주세요.</p>
+<header><h1>선생님 방</h1><span id="name"></span><a class="btn" href="./">놀이터 입구</a><button id="bye" hidden>로그아웃</button></header>
+<main>
+<p id="err" role="alert"></p>
+<section id="login" hidden><h2>반을 만들려면 로그인해 주세요</h2><p>학생은 로그인하지 않아요. 별명과 비밀번호만 있으면 돼요.</p><button class="go" id="google">Google 계정으로 로그인</button></section>
+<section id="room" hidden style="display:grid;gap:26px">
+<form id="make"><h2>반 만들기</h2>
+<label>학교<input id="school" maxlength="30" placeholder="예: 꼼지락초등학교" required></label>
+<label>학년<select id="grade"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option></select></label>
+<label>반 (안 써도 돼요)<input id="cls" maxlength="10" placeholder="예: 3"></label>
+<button class="go" style="min-height:50px">비밀번호 만들기</button></form>
+<div id="list"></div></section>
+</main>
+<dialog id="show"><h2></h2><p class="big" style="font-size:28px">비밀번호</p><div class="code big"></div><button class="go">닫기</button></dialog>
+<dialog id="sure"><h2></h2><p>비밀번호와 학생 별명, 별 기록이 모두 지워지고 되돌릴 수 없어요.</p><div class="row" style="justify-content:center"><button id="no">그만두기</button><button class="go" id="yes">지우기</button></div></dialog>
+<script type="module">
+import { openStore, session, title } from './store.js';
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const err = t => $('#err').textContent = t || '';
+const why = e => { console.warn(e); const c = e?.code || '';
+  if (/popup-closed|cancelled-popup/.test(c)) return '';
+  if (/popup-blocked/.test(c)) return '로그인 창이 막혔어요. 브라우저에서 팝업을 허용해 주세요.';
+  if (/unauthorized-domain/.test(c)) return 'Firebase 승인된 도메인에 이 사이트 주소를 추가해 주세요.';
+  if (/operation-not-allowed|configuration-not-found/.test(c)) return 'Firebase에서 Google 로그인을 켜 주세요.';
+  if (/permission-denied/.test(c)) return '권한이 없어요. Firestore 규칙에 firestore.rules 내용을 붙여 넣었는지 확인해 주세요.';
+  return '연결이 잘 안 돼요. 인터넷과 Firebase 설정을 확인해 주세요.'; };
+const run = f => async (...a) => { err(); try { await f(...a); } catch (e) { err(why(e)); } };
+let store, stop = null; const cards = new Map();
+
+const ask = c => new Promise(ok => { const d = $('#sure'); $('h2', d).textContent = `${title(c)}을 지울까요?`; d.returnValue = '';
+  $('#no').onclick = () => d.close(); $('#yes').onclick = () => d.close('yes'); d.onclose = () => ok(d.returnValue === 'yes'); d.showModal(); });
+const card = c => {
+  const h = el('h2'), code = el('div', { className: 'code big', textContent: c.code }), st = el('p'), n = el('h3'), ul = el('ul'), flip = el('button');
+  const copy = el('button', { textContent: '복사' });
+  copy.onclick = async () => { try { await navigator.clipboard.writeText(c.code); copy.textContent = '복사했어요'; } catch { copy.textContent = '복사 안 됨'; } setTimeout(() => copy.textContent = '복사', 1500); };
+  const big = el('button', { textContent: '크게 보기', className: 'go' });
+  big.onclick = () => { const d = $('#show'); $('h2', d).textContent = title(c); $('.code', d).textContent = c.code; $('button', d).onclick = () => d.close(); d.showModal(); };
+  const play = el('button', { textContent: '이 화면에서 놀이 열기' });
+  play.onclick = () => { session.set({ code: c.code, nick: '선생님', title: title(c), stars: 0, plays: 0 }); location.href = './'; };
+  const del = el('button', { textContent: '반 지우기' }); del.onclick = run(async () => { if (await ask(c)) await store.removeClass(c.code); });
+  const node = el('article', {}, el('div', {}, h, code, st, el('div', { className: 'row' }, big, copy, play, flip, del)), el('div', {}, n, ul));
+  const update = x => { c = x; h.textContent = title(x); node.className = x.open ? '' : 'shut'; st.textContent = x.open ? '문이 열려 있어요. 학생이 들어올 수 있어요.' : '문이 닫혀 있어요. 새로 들어올 수 없어요.';
+    flip.textContent = x.open ? '문 닫기' : '문 열기'; flip.onclick = run(() => store.setOpen(x.code, !x.open)); };
+  update(c);
+  const off = store.watchMembers(c.code, m => { n.textContent = `들어온 학생 ${m.length}명`;
+    ul.replaceChildren(...m.map(x => { const b = el('button', { textContent: '빼기' }); b.setAttribute('aria-label', `${x.nick} 빼기`); b.onclick = run(() => store.removeMember(c.code, x.id));
+      return el('li', {}, el('b', { textContent: x.nick }), `별 ${x.stars}개, 놀이 ${x.plays}번`, b); })); }, e => console.warn(e));
+  return { node, update, off };
+};
+const draw = l => { const seen = new Set(l.map(c => c.code));
+  for (const [k, v] of cards) if (!seen.has(k)) { v.off(); v.node.remove(); cards.delete(k); }
+  l.forEach(c => cards.has(c.code) ? cards.get(c.code).update(c) : cards.set(c.code, card(c)));
+  $('#none')?.remove();
+  if (!l.length) $('#list').append(el('p', { id: 'none', textContent: '아직 반이 없어요. 위에서 학교와 학년을 넣으면 비밀번호가 만들어져요.' }));
+  l.forEach((c, i) => { const n = cards.get(c.code).node; if ($('#list').children[i] !== n) $('#list').insertBefore(n, $('#list').children[i] || null); }); };
+
+$('#google').onclick = run(() => store.signIn()); $('#bye').onclick = run(() => store.signOut());
+$('#make').onsubmit = e => { e.preventDefault(); const b = $('#make button'), school = $('#school').value.trim(); if (!school) return err('학교 이름을 써 주세요.');
+  b.disabled = true; run(async () => { await store.createClass({ school, grade: +$('#grade').value, room: $('#cls').value.trim().replace(/반$/, '') }); $('#cls').value = ''; })().finally(() => b.disabled = false); };
+try {
+  store = await openStore(); $('#practice').hidden = store.mode !== 'local';
+  store.onTeacher(t => { stop?.(); stop = null; cards.forEach(v => { v.off(); v.node.remove(); }); cards.clear();
+    $('#login').hidden = !!t; $('#room').hidden = !t; $('#bye').hidden = !t || store.mode === 'local'; $('#name').textContent = t && store.mode !== 'local' ? `${t.name} 선생님` : '';
+    if (t) stop = store.watchClasses(draw, e => err(why(e))); });
+} catch (e) { err(why(e)); }
+</script></body></html>

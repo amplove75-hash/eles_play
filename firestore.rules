@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isTeacher() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+
+    match /classes/{code} {
+      function owns() { return signedIn() && resource.data.owner == request.auth.uid; }
+      function valid(d) {
+        return d.keys().hasOnly(['school', 'grade', 'room', 'open', 'owner', 'at'])
+          && d.school is string && d.school.size() > 0 && d.school.size() <= 30
+          && d.grade is int && d.grade >= 1 && d.grade <= 6
+          && d.room is string && d.room.size() <= 10
+          && d.open is bool;
+      }
+      // 비밀번호를 정확히 아는 사람만 한 건을 읽을 수 있고, 목록은 만든 선생님만 본다
+      allow get: if signedIn();
+      allow list: if owns();
+      allow create: if isTeacher() && code.matches('^[0-9]{6}$')
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.at == request.time
+        && valid(request.resource.data);
+      allow update: if owns() && valid(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open']);
+      allow delete: if owns();
+
+      match /members/{id} {
+        function cls() { return get(/databases/$(database)/documents/classes/$(code)).data; }
+        function counts(d) {
+          return d.stars is int && d.stars >= 0 && d.stars <= 100000
+            && d.plays is int && d.plays >= 0 && d.plays <= 100000;
+        }
+        // 별명 명단은 선생님만 본다
+        allow read, delete: if signedIn() && cls().owner == request.auth.uid;
+        allow create: if signedIn() && cls().open == true
+          && request.resource.data.keys().hasOnly(['nick', 'uid', 'stars', 'plays', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.nick is string
+          && request.resource.data.nick.size() > 0 && request.resource.data.nick.size() <= 10
+          && counts(request.resource.data);
+        allow update: if signedIn() && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stars', 'plays'])
+          && counts(request.resource.data);
+      }
+    }
+  }
+}
