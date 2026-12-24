@@ -20,6 +20,7 @@ button:disabled{opacity:.4}
 header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;max-width:1200px;margin:auto;padding:14px 16px}
 header>button,nav button{background:#fff}
 h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
+#tag{font-weight:700;font-size:18px;background:var(--yel);border-radius:99px;padding:8px 18px;overflow-wrap:anywhere}
 nav{display:flex;gap:8px;flex:1 1 440px}@media(max-width:560px){nav{display:grid;grid-template-columns:1fr 1fr;flex-basis:100%}}nav button{flex:1;padding:6px}
 main{max-width:1200px;margin:auto;padding:0 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
 .stage{position:relative;background:#fff;border-radius:24px;overflow:hidden;aspect-ratio:1;width:100%;max-width:calc(100vh - 110px);min-width:min(100%,300px);justify-self:center}
@@ -27,7 +28,7 @@ main{max-width:1200px;margin:auto;padding:0 16px 20px;display:grid;grid-template
 #say{position:absolute;left:12px;right:12px;bottom:12px;background:var(--navy);color:#fff;border-radius:14px;padding:10px 14px;text-align:center;pointer-events:none}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.stage{max-width:100%}}
 </style>
-<header><button id="home">놀이터로</button><h1>그림 친구</h1>
+<header><button id="home">놀이터로</button><h1>그림 친구</h1><span id="tag"></span>
 <nav aria-label="순서"><button id="s1" aria-current="step">1 그림 넣기</button><button id="sc">2 오리기</button><button id="s2">3 색칠하기</button><button id="s3">4 움직이기</button></nav></header>
 <main>
 <div class="stage" id="stage"><canvas id="art" width="800" height="800" role="img" aria-label="내 그림"></canvas><canvas id="gl" width="800" height="800" role="img" aria-label="움직이는 그림 친구" hidden></canvas><canvas id="ov" width="800" height="800" aria-hidden="true"></canvas><div id="say" role="status" hidden></div></div>
@@ -91,6 +92,7 @@ const white=()=>{A.globalCompositeOperation='source-over';A.fillStyle='#fff';A.f
 const push=()=>{undo.push(A.getImageData(0,0,N,N));if(undo.length>12)undo.shift()};
 // 그림 친구를 처음 움직이면 별 스티커 1개
 const reward=async()=>{if(starred)return;starred=true;me.stars=(me.stars||0)+1;me.plays=(me.plays||0)+1;session.set(me);say('그림 친구가 움직여요! 별 스티커 1개');if(me.id)try{await(await openStore()).progress(me.code,me.id,me.stars,me.plays)}catch(e){console.warn(e)}};
+$('tag').textContent='나는 '+me.nick;
 $('home').onclick=()=>{location.href='./'};
 
 // ---------- 예시 그림

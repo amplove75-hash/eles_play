@@ -16,6 +16,8 @@ button{cursor:pointer;color:var(--ink);font-size:20px;min-height:48px;border:0;b
 button:focus-visible,a:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .go{background:var(--ink);color:#fff}
 [hidden]{display:none!important}
+.tag{font-weight:700;font-size:20px;background:var(--ink);color:#fff;border-radius:99px;padding:8px 20px;overflow-wrap:anywhere}
+#who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16px}
 svg{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head>
@@ -48,6 +50,7 @@ svg{display:block}
 #gate input{font:700 26px PaperlogyS,PaperlogyL,"Malgun Gothic",sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:12px 18px;width:100%}
 #gate #code{letter-spacing:.28em;font-size:32px}
 #gate input:focus-visible{outline:4px solid var(--coral);outline-offset:2px}
+#used{display:grid;gap:8px}#used p{font-size:16px}#used div{display:flex;flex-wrap:wrap;gap:8px}#used button{font-size:18px;min-height:44px;padding:6px 18px}
 #gate .go{font-size:26px;padding:14px}
 #gate .bad{min-height:1.6em;font-size:18px;font-weight:700}
 #gate small{font-size:16px;font-weight:500}
@@ -58,13 +61,14 @@ svg{display:block}
 <main id="gate">
 <form autocomplete="off"><h1>꼼지락 놀이터</h1>
 <label for="nick">별명<input id="nick" name="nick" maxlength="10" autocomplete="off" required><small>진짜 이름 말고 별명을 써요.</small></label>
+<div id="used" hidden><p>오늘 이 컴퓨터에서 쓴 별명이에요. 내 별명이 있으면 눌러요.</p><div></div></div>
 <label for="code">비밀번호 6자리<input id="code" name="code" inputmode="numeric" maxlength="6" autocomplete="off" required><small>선생님이 알려 준 숫자를 써요.</small></label>
 <p class="bad" role="alert"></p>
 <button class="go">들어가기</button>
 <a href="teacher.html">선생님이세요? 반 만들기</a></form>
 </main>
 <main id="home" hidden>
-<header><h1>꼼지락 놀이터</h1><div id="who" class="big" style="font-size:20px"></div><div id="bag" class="big" aria-live="polite"></div><button id="fame" style="background:#ffdc6b">명예의 전당</button><button id="leave" style="background:#f1eef8">나가기</button></header>
+<header><h1>꼼지락 놀이터</h1><div id="who"></div><div id="bag" class="big" aria-live="polite"></div><button id="fame" style="background:#ffdc6b">명예의 전당</button><button id="leave" style="background:#f1eef8">나가기</button></header>
 <nav id="map" aria-label="놀이 고르기"></nav>
 <footer><details><summary>선생님 메뉴</summary>
 <section id="set" aria-label="수업 설정"></section><button id="voice" aria-pressed="true"></button>
@@ -132,7 +136,7 @@ svg{display:block}
 @media(max-width:760px){#board:not(.touch){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(320px,1fr)}#pic svg{height:130px}#ask{gap:6px}}
 </style>
 <main id="play" hidden>
-<header><button id="back">놀이터로</button><h1 id="title"></h1><div id="dots" aria-hidden="true"></div></header>
+<header><button id="back">놀이터로</button><h1 id="title"></h1><span class="tag" id="tag"></span><div id="dots" aria-hidden="true"></div></header>
 <p id="note" role="status" hidden></p>
 <div id="body" style="flex:1;display:flex;flex-direction:column"></div>
 </main>
@@ -303,7 +307,7 @@ const route=()=>{stopAll();note('');$('#gate').hidden=!!me;if(!me){$('#home').hi
 // ---------- 명예의 전당 ----------
 const hall=async()=>{const my=run;$('#play').style.setProperty('--c','var(--p1)');$('#title').textContent='명예의 전당';$('#dots').innerHTML='';
  $('#body').innerHTML='<div class="hall"><p class="sum">별을 세고 있어요.</p></div>';
- try{await saving;const l=await store.hall(me.code);if(my==run)drawHall($('.hall'),l)}
+ try{await saving;const l=await store.hall(me.code);if(my==run)drawHall($('.hall'),l,me.id&&me.nick)}
  catch(e){console.warn(e);if(my==run)$('.hall .sum').textContent=/permission/.test(e?.code||'')?'아직 여기서는 볼 수 없어요. 선생님 화면에서 함께 봐요.':'연결이 잘 안 돼요. 잠시 뒤에 다시 열어 봐요.'}};
 $('#fame').onclick=()=>go('hall');
 $('#back').onclick=()=>go('');
@@ -456,10 +460,15 @@ $('#map').onclick=e=>{const l=e.target.closest('a');if(l?.hash){e.preventDefault
 showVoice();addEventListener('hashchange',route);addEventListener('pagehide',stopAll);
 // ---------- 들어오기 ----------
 $('#gate').insertAdjacentHTML('beforeend',pal.hand);
+setTimeout(()=>showUsed());
 const G=$('#gate form'),bad=t=>$('.bad',G).textContent=t||'',busy=on=>{const b=$('.go',G);b.disabled=on;b.textContent=on?'문 여는 중':'들어가기'};
 const NET='연결이 잘 안 돼요. 인터넷을 확인하고 다시 눌러요.';
-const enter=m=>{me=m;session.set(m);bag=m.stars||0;$('#who').textContent=`${m.nick} (${m.title})`;bad();route()};
-const out=t=>{me=null;session.set(null);bag=0;history.replaceState(null,'',location.pathname);route();G.reset();bad(t)};
+const enter=m=>{me=m;session.set(m);bag=m.stars||0;$('#who').replaceChildren(m.title,Object.assign(document.createElement('span'),{className:'tag',textContent:'나는 '+m.nick}));$('#tag').textContent='나는 '+m.nick;bad();route()};
+// 오늘 이 컴퓨터에서 쓴 별명 (서버에 보내지 않고, 다음 날이면 사라진다)
+const day=()=>new Date().toDateString(),used=()=>{try{const o=JSON.parse(localStorage.eles_nicks);return o.day==day()?o.list:[]}catch{return[]}};
+const remember=n=>{try{localStorage.eles_nicks=JSON.stringify({day:day(),list:[n,...used().filter(x=>x!=n)].slice(0,8)})}catch{}};
+const showUsed=()=>{const l=used();$('#used').hidden=!l.length;$('#used div').replaceChildren(...l.map(n=>{const b=Object.assign(document.createElement('button'),{type:'button',textContent:n});b.onclick=()=>{$('#nick').value=n;$('#code').focus()};return b}))};
+const out=t=>{showUsed();me=null;session.set(null);bag=0;history.replaceState(null,'',location.pathname);route();G.reset();bad(t)};
 const ready=openStore().then(s=>store=s);ready.catch(e=>console.warn(e));
 $('#leave').onclick=()=>out();
 $('#code').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);
@@ -471,7 +480,7 @@ G.onsubmit=async e=>{e.preventDefault();const nick=$('#nick').value.trim(),code=
  try{await ready;const c=await store.getClass(code);
   if(!c){bad('비밀번호가 맞지 않아요. 선생님께 다시 물어봐요.');$('#code').select()}
   else if(!c.open)bad('지금은 문이 닫혀 있어요. 선생님께 말해요.');
-  else{const id=await store.join(code,nick);enter({code,nick,id,title:title(c),stars:0,plays:0})}}
+  else{const id=await store.join(code,nick);remember(nick);enter({code,nick,id,title:title(c),stars:0,plays:0})}}
  catch(x){console.warn(x);bad(NET)}
  busy(false)};
 if(me){const m=me;me=null;route();busy(true);

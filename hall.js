@@ -20,20 +20,22 @@ export const top3 = (all, key) => {
   const v = [...new Set(all.map(x => x[key]).filter(n => n > 0))].sort((a, b) => b - a).slice(0, 3);
   return v.map((n, i) => ({ rank: i + 1, n, names: all.filter(x => x[key] === n).map(x => x.nick).sort((a, b) => a.localeCompare(b, 'ko')) }));
 };
-const board = (title, rows, unit) => {
+const board = (title, rows, unit, me) => {
   const pod = el('div', 'pod');
   for (const r of rows) {
     const b = el('div', 'badge'); b.innerHTML = badge(r.rank);
-    const names = el('div', 'names', ...r.names.slice(0, 6).map(n => el('b', '', n)));
+    const names = el('div', 'names', ...r.names.slice(0, 6).map(n => el('b', n === me ? 'me' : '', n)));
     if (r.names.length > 6) names.append(el('span', '', `그리고 ${r.names.length - 6}명`));
     pod.append(el('div', `p r${r.rank}`, names, b, el('div', 'step', el('strong', '', `${r.rank}등`), el('span', '', `${r.n}${unit}`))));
   }
   return el('section', '', el('h2', '', title), rows.length ? pod : el('p', 'none', '아직 비어 있어요. 첫 주인공이 되어 봐요!'));
 };
-export const drawHall = (box, list) => {
+// me: 보고 있는 학생의 별명 (선생님 화면에서는 비워 둔다)
+export const drawHall = (box, list, me) => {
   const all = tally(list), sum = all.reduce((a, x) => a + x.stars, 0);
-  box.replaceChildren(el('p', 'sum', '우리 반이 함께 모은 별 ', el('strong', '', `${sum}개`)),
-    el('div', 'boards', board('별 부자', top3(all, 'stars'), '개'), board('도전왕', top3(all, 'plays'), '번')));
+  const my = all.find(x => x.nick === me);
+  box.replaceChildren(el('p', 'sum', '우리 반이 함께 모은 별 ', el('strong', '', `${sum}개`)), ...(my ? [el('p', 'mine', '나는 ', el('b', '', my.nick), `, 별 ${my.stars}개, 놀이 ${my.plays}번`)] : []),
+    el('div', 'boards', board('별 부자', top3(all, 'stars'), '개', me), board('도전왕', top3(all, 'plays'), '번', me)));
 };
 document.head.append(Object.assign(document.createElement('style'), { textContent: `
 .hall{display:grid;gap:22px;width:100%;max-width:1160px;margin:auto;text-align:center;color:${K}}
@@ -43,7 +45,9 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .hall h2{font-size:clamp(24px,3vw,34px);margin:0}.hall .none{margin:auto;padding-bottom:24px;font-size:20px}
 .hall .pod{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
 .hall .p{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:end}
-.hall .r1{order:2}.hall .r2{order:1}.hall .r3{order:3}
+.hall .p{grid-row:1}.hall .r1{grid-column:2}.hall .r2{grid-column:1}.hall .r3{grid-column:3}
+.hall .names .me{background:${K};color:#fff;border-radius:99px;padding:2px 14px;justify-self:center}
+.hall .mine{margin:0;font-size:clamp(18px,2.2vw,26px)}
 .hall .names{display:grid;gap:2px;font-size:clamp(17px,1.9vw,24px);line-height:1.25;overflow-wrap:anywhere}.hall .names span{font-size:16px}
 .hall .badge{width:min(100%,84px)}.hall .r1 .badge{width:min(100%,116px)}.hall .badge svg{display:block;width:100%}
 .hall .step{width:100%;border-radius:18px 18px 0 0;padding:12px 4px;display:grid;font-size:18px;align-content:start}.hall .step strong{font-size:24px}
