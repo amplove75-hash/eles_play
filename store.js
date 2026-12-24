@@ -32,6 +32,7 @@ const localStore = () => {
     async removeMember(code, id) { const d = read(); delete d[code]?.members[id]; write(d); },
     async removeClass(code) { const d = read(); delete d[code]; write(d); },
     async getClass(code) { return read()[code] || null; },
+    async hall(code) { return Object.values(read()[code]?.members || {}); },
     async join(code, nick) { const d = read(), id = uid(); d[code].members[id] = { nick, stars: 0, plays: 0, at: Date.now() }; write(d); return id; },
     async progress(code, id, stars, plays) { const d = read(), m = d[code]?.members[id]; if (m) { Object.assign(m, { stars, plays }); write(d); } }
   };
@@ -75,6 +76,7 @@ const fireStore = async () => {
       await F.deleteDoc(cls(code));
     },
     async getClass(code) { await guest(); const s = await F.getDoc(cls(code)); return s.exists() ? s.data() : null; },
+    async hall(code) { await guest(); return (await F.getDocs(mem(code))).docs.map(d => d.data()); },
     async join(code, nick) { const u = await guest(); return (await F.addDoc(mem(code), { nick, uid: u, stars: 0, plays: 0, at: F.serverTimestamp() })).id; },
     async progress(code, id, stars, plays) { await guest(); await F.updateDoc(F.doc(mem(code), id), { stars, plays }); }
   };

@@ -64,7 +64,7 @@ svg{display:block}
 <a href="teacher.html">선생님이세요? 반 만들기</a></form>
 </main>
 <main id="home" hidden>
-<header><h1>꼼지락 놀이터</h1><div id="who" class="big" style="font-size:20px"></div><div id="bag" class="big" aria-live="polite"></div><button id="leave" style="background:#f1eef8">나가기</button></header>
+<header><h1>꼼지락 놀이터</h1><div id="who" class="big" style="font-size:20px"></div><div id="bag" class="big" aria-live="polite"></div><button id="fame" style="background:#ffdc6b">명예의 전당</button><button id="leave" style="background:#f1eef8">나가기</button></header>
 <nav id="map" aria-label="놀이 고르기"></nav>
 <footer><details><summary>선생님 메뉴</summary>
 <section id="set" aria-label="수업 설정"></section><button id="voice" aria-pressed="true"></button>
@@ -72,7 +72,7 @@ svg{display:block}
 <p>카메라에 다른 친구가 함께 비치면 잘못 알아볼 수 있어요. 차례인 친구만 서게 하고, 얼굴 쪽을 밝게 해 주세요.</p>
 <p>카메라 영상은 이 기기의 브라우저 안에서만 살펴보고, 저장하거나 전송하지 않아요.</p>
 <p>말하기 놀이는 브라우저의 음성 인식을 써요. 브라우저에 따라 목소리가 음성 인식 회사의 서버로 전달될 수 있어요.</p>
-<p>카메라 없이도 모든 놀이를 터치로 할 수 있어요. 별명, 별 개수, 놀이 횟수는 반을 만든 선생님이 볼 수 있어요.</p>
+<p>카메라 없이도 모든 놀이를 터치로 할 수 있어요. 별명, 별 개수, 놀이 횟수는 선생님과 같은 반 친구들이 볼 수 있어요. 명예의 전당에는 부문마다 3등까지만 나와요.</p>
 <p><button id="reset" style="border:3px solid var(--ink)">체험한 친구 수 지우기</button></p></details></footer>
 </main>
 
@@ -140,6 +140,7 @@ svg{display:block}
 
 <script type="module">
 import { openStore, session, title } from './store.js';
+import { drawHall } from './hall.js';
 {
 const $=(s,r=document)=>r.querySelector(s), K='#2a1d4e';
 const S=(b,v='0 0 200 200')=>`<svg viewBox="${v}" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
@@ -261,9 +262,9 @@ const say=(t,l='ko-KR')=>{if(!talkOn)return;try{speechSynthesis.cancel();const u
 let ac;const ding=(f=[660,880,1320])=>{if(!talkOn)return;try{ac??=new AudioContext;f.forEach((x,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=x;o.type='triangle';g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32)})}catch{}};
 const showVoice=()=>{$('#voice').textContent=talkOn?'소리 켜짐':'소리 꺼짐';$('#voice').setAttribute('aria-pressed',talkOn);$('#voice').style.background=talkOn?'var(--sun)':'#e9e4f2'};
 $('#voice').onclick=()=>{talkOn=!talkOn;try{localStorage.kkomVoice=talkOn?'on':'off'}catch{}if(!talkOn)try{speechSynthesis.cancel()}catch{}showVoice()};
-let bag=0,store=null,me=session.get();
+let bag=0,store=null,me=session.get(),saving=null;
 const showBag=()=>$('#bag').innerHTML=star()+`<span>별 ${bag}개</span>`;
-const addBag=n=>{bag+=n;showBag();if(!me)return;me.stars=bag;me.plays=(me.plays||0)+1;session.set(me);if(me.id)store.progress(me.code,me.id,me.stars,me.plays).catch(e=>console.warn(e))};
+const addBag=n=>{bag+=n;showBag();if(!me)return;me.stars=bag;me.plays=(me.plays||0)+1;session.set(me);if(me.id)saving=store.progress(me.code,me.id,me.stars,me.plays).catch(e=>console.warn(e))};
 $('#reset').onclick=()=>{kids=0;save()};
 // ---------- 수업 설정 ----------
 let lv=2,cnt=3,turns=false,kids=0;
@@ -292,13 +293,19 @@ const dots=(n,t)=>$('#dots').innerHTML=[...Array(t)].map((_,i)=>i<n?star():star(
 // ---------- 화면 ----------
 const go=id=>{location.hash=id};
 const route=()=>{stopAll();note('');$('#gate').hidden=!!me;if(!me){$('#home').hidden=$('#play').hidden=true;return}const id=location.hash.slice(1),a=Object.hasOwn(A,id)?A[id]:null;
- $('#home').hidden=!!a;$('#play').hidden=!a;scrollTo(0,0);if(!a)return showBag();
+ const fame=id=='hall';$('#home').hidden=!!a||fame;$('#play').hidden=!a&&!fame;scrollTo(0,0);if(fame)return hall();if(!a)return showBag();
  $('#play').style.setProperty('--c',`var(${a.c})`);$('#title').textContent=a.t;$('#dots').innerHTML='';
  const mic=id=='talk',intro=lv==2&&{hand:'셈을 하고, 답만큼 손가락을 펴요. 5보다 크면 두 손을 써요.',body:'동작 세 개를 기억했다가 순서대로 따라 해요. 몸이 보이게 뒤로 가요.',talk:'수수께끼를 듣고 답을 큰 소리로 말해요.',color:'답이 되는 색깔 물건을 카메라의 동그라미에 보여 줘요.',face:'이럴 땐 어떤 표정일까요? 얼굴로 답해요.',game:'짝수 별만 손끝으로 잡아요. 홀수를 잡으면 별이 하나 줄어요!'}[id]||a.intro;
  $('#body').innerHTML=`<div id="start">${pal[id]}<p>${intro}</p><div class="row"><button class="go" id="on">${mic?'마이크로 하기':'카메라로 하기'}</button><button id="off">${id=='game'?'손가락·마우스로 하기':'터치로 하기'}</button></div></div>`;
  if(id=='rps')tmBox();
  say(intro);
  $('#on').onclick=()=>begin(id,true);$('#off').onclick=()=>begin(id,false)};
+// ---------- 명예의 전당 ----------
+const hall=async()=>{const my=run;$('#play').style.setProperty('--c','var(--p1)');$('#title').textContent='명예의 전당';$('#dots').innerHTML='';
+ $('#body').innerHTML='<div class="hall"><p class="sum">별을 세고 있어요.</p></div>';
+ try{await saving;const l=await store.hall(me.code);if(my==run)drawHall($('.hall'),l)}
+ catch(e){console.warn(e);if(my==run)$('.hall .sum').textContent=/permission/.test(e?.code||'')?'아직 여기서는 볼 수 없어요. 선생님 화면에서 함께 봐요.':'연결이 잘 안 돼요. 잠시 뒤에 다시 열어 봐요.'}};
+$('#fame').onclick=()=>go('hall');
 $('#back').onclick=()=>go('');
 const begin=async(id,live)=>{
  const my=++run,a=A[id];note('');
