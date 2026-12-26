@@ -28,13 +28,17 @@ svg{display:block}
 #home h1{font-size:clamp(26px,3.4vw,36px);flex:1 1 auto}
 #bag{display:flex;align-items:center;gap:8px;font-size:22px}
 #bag svg{width:30px}
-#map{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(220px,1fr);gap:16px;padding:0 clamp(16px,3vw,36px)}
-#map a{position:relative;overflow:hidden;text-decoration:none;color:var(--ink);padding:20px 12px;border-radius:32px;text-align:center}
-#map h2{font-size:clamp(22px,2.4vw,30px)}
-#map svg{position:absolute;left:0;right:0;margin:auto;bottom:9%;height:56%;max-width:88%;transition:transform .2s}
-#map a:hover svg,#map a:focus-visible svg{transform:scale(1.06)}
-#map a:focus-visible{outline-offset:-6px}
-@media(max-width:760px){#map{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(180px,1fr);gap:12px}}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(200px,34vh,300px);gap:16px;padding:0 clamp(16px,3vw,36px)}
+.map a{position:relative;overflow:hidden;text-decoration:none;color:var(--ink);padding:20px 12px;border-radius:32px;text-align:center}
+.map h2{font-size:clamp(22px,2.4vw,30px)}
+.map svg{position:absolute;left:0;right:0;margin:auto;bottom:9%;height:56%;max-width:88%;transition:transform .2s}
+.map a:hover svg,.map a:focus-visible svg{transform:scale(1.06)}
+.map a:focus-visible{outline-offset:-6px}
+@media(max-width:760px){.map{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:190px;gap:12px}}
+#newh{font-size:clamp(24px,3vw,32px);padding:34px clamp(16px,3vw,36px) 14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+#newh span{font-size:19px;font-weight:500}
+.map a b{display:inline-block;margin-top:8px;font-size:15px;background:#fff;border-radius:99px;padding:3px 12px}
+#map2 a svg{height:50%;bottom:8%}
 #set{display:flex;flex-wrap:wrap;gap:10px 28px;padding:6px 0 14px;align-items:center}
 #set div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#set span{font-size:17px;margin-right:4px}
 #set button{font-size:18px;min-height:44px;padding:6px 18px;background:#eee8f7}#set button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -69,7 +73,9 @@ svg{display:block}
 </main>
 <main id="home" hidden>
 <header><h1>꼼지락 놀이터</h1><div id="who"></div><div id="bag" class="big" aria-live="polite"></div><button id="fame" style="background:#ffdc6b">명예의 전당</button><button id="leave" style="background:#f1eef8">나가기</button></header>
-<nav id="map" aria-label="놀이 고르기"></nav>
+<nav id="map" class="map" aria-label="놀이 고르기"></nav>
+<h2 id="newh">신규 놀이 <span>AI는 어떻게 배울까요?</span></h2>
+<nav id="map2" class="map" aria-label="신규 놀이 고르기"></nav>
 <footer><details><summary>선생님 메뉴</summary>
 <section id="set" aria-label="수업 설정"></section><button id="voice" aria-pressed="true"></button>
 <p>교실에서는 컴퓨터 한 대를 큰 화면에 연결하고, 한 명씩 카메라 앞에 서는 방식이 좋아요. '차례로 하기'를 켜면 끝날 때마다 다음 친구를 불러요.</p>
@@ -145,6 +151,7 @@ svg{display:block}
 <script type="module">
 import { openStore, session, title } from './store.js';
 import { drawHall } from './hall.js';
+import { AI } from './ai.js';
 {
 const $=(s,r=document)=>r.querySelector(s), K='#2a1d4e';
 const S=(b,v='0 0 200 200')=>`<svg viewBox="${v}" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
@@ -232,6 +239,7 @@ const HOW={
  color:['카메라 속 색을 빨강, 초록, 파랑 세 숫자로 바꿔서 어느 색인지 골랐어요. 이 놀이는 AI 없이 정해진 규칙만 써요.','어두운 곳에서도 같은 색으로 볼까요?'],
  game:['손에 점 21개를 찍고, 그중 집게손가락 끝을 따라갔어요.','주먹을 쥐면 동그라미가 어디로 갈까요?']};
 HOW.rps=['손에 점 21개를 찍고, 어느 손가락이 펴졌는지 보고 가위, 바위, 보를 골랐어요. 컴퓨터가 낼 손은 미리 제비뽑기로 정해 둬요.','손가락을 세 개만 펴면 무엇으로 볼까요?'];
+for(const [id,a] of Object.entries(AI)){A[id]={...a,ai:1};pal[id]=a.pic;HOW[id]=a.how}
 const HOWTM=['여러분이 보여 준 사진들과 지금 손이 얼마나 닮았는지 견주어 골랐어요. 손가락을 세는 게 아니에요.','안 보여 준 방향으로 손을 내면 어떻게 될까요?'];
 // ---------- 알아보기(인식 규칙) ----------
 const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -303,6 +311,7 @@ const route=()=>{stopAll();note('');$('#gate').hidden=!!me;if(!me){$('#home').hi
  $('#body').innerHTML=`<div id="start">${pal[id]}<p>${intro}</p><div class="row"><button class="go" id="on">${mic?'마이크로 하기':'카메라로 하기'}</button><button id="off">${id=='game'?'손가락·마우스로 하기':'터치로 하기'}</button></div></div>`;
  if(id=='rps')tmBox();
  say(intro);
+ if(a.ai){$('#on').textContent='시작하기';$('#off').remove();$('#on').onclick=()=>begin(id,false);return}
  $('#on').onclick=()=>begin(id,true);$('#off').onclick=()=>begin(id,false)};
 // ---------- 명예의 전당 ----------
 const hall=async()=>{const my=run;$('#play').style.setProperty('--c','var(--p1)');$('#title').textContent='명예의 전당';$('#dots').innerHTML='';
@@ -319,9 +328,10 @@ const begin=async(id,live)=>{
   catch(e){if(my!=run)return;live=false;note(e?.name=='NotFoundError'?'카메라를 찾지 못했어요. 터치로 놀아요.':'여기서는 카메라를 쓸 수 없어서 터치로 놀아요. 카메라 놀이는 컴퓨터의 크롬 브라우저에서 열고 카메라를 허용해 주세요.')}
  }
  if(live&&id=='talk'&&!(window.SpeechRecognition||window.webkitSpeechRecognition)){live=false;note('이 브라우저는 음성 인식을 지원하지 않아서 터치로 놀아요.')}
+ if(a.ai)return a.play($('#body'),{lv,cnt,ok:()=>my==run,say,ding,yay,dots,done:(n,m)=>my==run&&finish(id,n,m,false)});
  id=='rps'?rps(live,my):id=='game'?game(live,my):quiz(id,live,my)};
 const finish=(id,n,msg,live,how)=>{stopAll();addBag(n);kids++;save();$('#dots').innerHTML='';
- $('#body').innerHTML=`<div id="start">${pal[id]}<h2 style="font-size:44px">참 잘했어요!</h2><p>${msg}</p><div id="how"><h3>${live?'컴퓨터는 어떻게 알았을까요?':'카메라로 하면 컴퓨터는 어떻게 알까요?'}</h3><p>${(how||HOW[id])[0]}</p><p><b>실험해 봐요.</b> ${(how||HOW[id])[1]}</p></div><div class="row"><button class="go" id="again">${turns?'다음 친구 시작':'한 번 더'}</button><button id="out">다른 놀이</button></div></div>`;
+ $('#body').innerHTML=`<div id="start">${pal[id]}<h2 style="font-size:44px">참 잘했어요!</h2><p>${msg}</p><div id="how"><h3>${A[id].ai?'오늘 알게 된 AI 비밀':live?'컴퓨터는 어떻게 알았을까요?':'카메라로 하면 컴퓨터는 어떻게 알까요?'}</h3><p>${(how||HOW[id])[0]}</p><p><b>실험해 봐요.</b> ${(how||HOW[id])[1]}</p></div><div class="row"><button class="go" id="again">${turns?'다음 친구 시작':'한 번 더'}</button><button id="out">다른 놀이</button></div></div>`;
  say('참 잘했어요!'+(turns?' 다음 친구, 나와 주세요.':''));$('#again').onclick=()=>begin(id,live);$('#out').onclick=()=>go('')};
 const video=async(box)=>{const v=$('video',box);v.srcObject=stream;await v.play();return v};
 
@@ -454,9 +464,10 @@ const game=async(live,my)=>{
   requestAnimationFrame(frame)};
  requestAnimationFrame(frame)};
 
-$('#map').innerHTML=Object.entries(A).map(([id,a])=>`<a href="#${id}" style="background:var(${a.c})"><h2>${a.t}</h2>${pal[id]}</a>`).join('')+`<a href="draw.html" style="background:var(--p7)"><h2>그림 친구</h2>${pal.draw}</a>`;
+$('#map2').innerHTML=Object.entries(AI).map(([id,a])=>`<a href="#${id}" style="background:var(${a.c})"><h2>${a.t}</h2><b>${a.tag}</b>${a.pic}</a>`).join('');
+$('#map').innerHTML=Object.entries(A).filter(([,a])=>!a.ai).map(([id,a])=>`<a href="#${id}" style="background:var(${a.c})"><h2>${a.t}</h2>${pal[id]}</a>`).join('')+`<a href="draw.html" style="background:var(--p7)"><h2>그림 친구</h2>${pal.draw}</a>`;
 // 앱 안에서도 확실히 이동하도록 직접 처리
-$('#map').onclick=e=>{const l=e.target.closest('a');if(l?.hash){e.preventDefault();go(l.hash.slice(1))}};
+$('#map').onclick=$('#map2').onclick=e=>{const l=e.target.closest('a');if(l?.hash){e.preventDefault();go(l.hash.slice(1))}};
 showVoice();addEventListener('hashchange',route);addEventListener('pagehide',stopAll);
 // ---------- 들어오기 ----------
 $('#gate').insertAdjacentHTML('beforeend',pal.hand);
